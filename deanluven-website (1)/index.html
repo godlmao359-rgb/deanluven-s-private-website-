@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Deanluven D. Madongit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one dark "player profile" world. A live particle network sits behind everything; the hero pairs a big gradient name with a HUD card; roles are glowing cards; work is shown on holo panels; an interactive ego meter ties to the bio. Single committed dark look. */
+:root {
+  color-scheme: dark;
+  --bg: #07080F;
+  --surface: #0D0F1C;
+  --surface2: #141734;
+  --fg: #EEF0FA;
+  --muted: #9AA0BC;
+  --line: rgba(140, 150, 255, 0.2);
+  --accent: #4C7DFF;
+  --purple: #9A5CFF;
+  --coral: #9A5CFF;
+  --sun: #FFD60A;
+  --sea: #2BB5FF;
+  --on-sun: #07080F;
+  --font-display: "Unbounded", "Arial Black", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font: 400 1.0625rem/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 1.25rem 2rem;
+  position: relative;
+  overflow-x: clip;
+}
+#bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin-inline: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 2px; }
+
+.label { font: 500 0.75rem/1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.label.hot { color: var(--sun); }
+
+/* Nav */
+.nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; font: 700 0.9rem/1 var(--font-display); text-decoration: none; letter-spacing: -0.01em; }
+.brand::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 12px var(--sun); animation: pulse 2s ease-in-out infinite; }
+.nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+.nav ul a { font: 500 0.78rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding-block: 0.5rem; border-bottom: 2px solid transparent; color: var(--muted); }
+.nav ul a:hover { color: var(--fg); border-bottom-color: var(--sun); }
+@keyframes pulse { 50% { opacity: 0.4; } }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 3rem; align-items: center; padding-block: 3.5rem 3.5rem; }
+.hero h1 { font: 800 clamp(2rem, 6.2vw, 3.9rem)/1.05 var(--font-display); letter-spacing: -0.03em; margin: 1rem 0 1.25rem; overflow-wrap: anywhere; }
+.hero h1 span { display: block; color: var(--accent); background: linear-gradient(95deg, var(--sea), var(--accent) 40%, var(--purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.typed-line { font: 500 1.05rem/1.4 var(--font-mono); margin: 0 0 1.75rem; min-height: 1.5em; color: var(--muted); }
+.typed-line b { color: var(--sun); font-weight: 500; }
+.caret { display: inline-block; width: 0.55ch; height: 1.05em; background: var(--sun); vertical-align: -0.15em; margin-left: 2px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hero .lede { max-width: 34ch; font-size: 1.15rem; margin: 0 0 2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.btn { display: inline-block; font: 600 0.92rem/1 var(--font-body); padding: 0.95rem 1.4rem; text-decoration: none; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; border-radius: 3px; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+.btn:hover { transform: translateY(-2px); border-color: var(--purple); box-shadow: 0 8px 28px rgba(154, 92, 255, 0.35); }
+.btn.primary { background: var(--sun); color: var(--on-sun); border-color: var(--sun); }
+.btn.primary:hover { box-shadow: 0 8px 28px rgba(255, 214, 10, 0.35); border-color: var(--sun); }
+
+/* HUD card */
+.hud { position: relative; padding: 1.6rem 1.4rem; isolation: isolate; border-radius: 26px; background: linear-gradient(160deg, rgba(14, 18, 48, 0.82), rgba(8, 9, 26, 0.74)); border: 1px solid rgba(120, 160, 255, 0.35); box-shadow: 0 0 0 1px rgba(255, 214, 10, 0.12), 0 18px 60px rgba(20, 30, 120, 0.45), inset 0 0 40px rgba(76, 125, 255, 0.12); }
+.hud > :not(.swirl) { position: relative; z-index: 1; }
+.swirl { position: absolute; inset: 0; z-index: 2; pointer-events: none; filter: brightness(1.4) saturate(1.25); transform-origin: 50% 50%; will-change: transform; }
+.swirl i { position: absolute; left: -8%; bottom: -10%; width: 86%; aspect-ratio: 1100 / 785; background: url(art/swirl.png) 0 0 / 100% 100% no-repeat; -webkit-mask-image: radial-gradient(ellipse 46% 52% at 42% 55%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 46% 52% at 42% 55%, #000 30%, transparent 100%); transform-origin: 0% 100%; animation: swflow 12s ease-in-out infinite alternate; }
+.swirl i.two { left: auto; bottom: auto; right: -8%; top: -10%; transform: scale(-1, -1); transform-origin: 50% 50%; animation: swflow2 15s ease-in-out infinite alternate; }
+@keyframes swflow { from { transform: rotate(-1.2deg) scale(1); } to { transform: rotate(1.2deg) scale(1.03); } }
+@keyframes swflow2 { from { transform: scale(-1, -1) rotate(1deg) scale(1); } to { transform: scale(-1, -1) rotate(-1.2deg) scale(1.03); } }
+.hud .rows { background: rgba(7, 8, 15, 0.55); padding: 0.7rem 0.9rem; border-radius: 10px; }
+.hud-top { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.hud .art { position: relative; }
+.hud .art svg { display: block; width: 100%; height: auto; }
+.hud .art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px); }
+.rows { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.25rem; margin: 1rem 0 0; font: 400 0.85rem/1.4 var(--font-mono); }
+.rows dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem; align-self: center; }
+.rows dd { margin: 0; text-align: right; }
+.rows .on { color: var(--sun); }
+.ring { transform-box: fill-box; transform-origin: center; animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinr { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+/* Ticker */
+.ticker { overflow: hidden; border-block: 1px solid var(--line); padding-block: 0.95rem; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.track { display: flex; width: max-content; animation: slide 30s linear infinite; }
+.track span { font: 700 1.05rem/1 var(--font-display); letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; padding-right: 1.5rem; color: var(--fg); }
+.track span.sep { color: var(--sun); }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* Sections */
+section { padding-block: 4rem; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; margin-bottom: 2rem; }
+h2 { font: 700 clamp(1.6rem, 4.4vw, 2.6rem)/1.1 var(--font-display); letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+
+/* About + ego meter */
+.about { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.pull { font: 800 clamp(1.6rem, 4.2vw, 2.5rem)/1.15 var(--font-display); letter-spacing: -0.03em; margin: 0 0 1.5rem; max-width: 18ch; text-wrap: balance; }
+.about p { margin: 0 0 1rem; max-width: 52ch; color: var(--muted); }
+.panel { position: relative; padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.meter-bar { height: 16px; background: var(--surface2); border: 1px solid var(--line); border-radius: 2px; overflow: hidden; margin: 1rem 0; }
+.meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--purple), var(--sun)); transition: width 0.35s ease; }
+.meter-read { display: flex; justify-content: space-between; gap: 1rem; font: 500 0.85rem/1.4 var(--font-mono); min-height: 2.4em; }
+.meter-read .pct { color: var(--sun); }
+.panel .actions { margin-top: 1rem; }
+
+/* Roles */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+.card { position: relative; min-height: 170px; padding: 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; overflow: hidden; isolation: isolate; transition: border-color 0.2s, transform 0.2s; }
+.card::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.25s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), rgba(154, 92, 255, 0.4), transparent 65%); }
+.card:hover { border-color: var(--purple); transform: translateY(-3px); }
+.card:hover::before { opacity: 1; }
+.card .name { font: 700 1.2rem/1.2 var(--font-display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.card .desc { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.card .name .ico { font-size: 1.1em; }
+.job { font: 700 1.4rem/1.25 var(--font-display); letter-spacing: -0.02em; margin: 0 0 0.4rem; }
+.muted { color: var(--muted); margin: 0 0 1.5rem; max-width: 56ch; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; margin: 0 0 1.5rem; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1.1rem 1.2rem; display: grid; gap: 0.4rem; }
+.stat .num { font: 800 clamp(2rem, 7vw, 2.8rem)/1 var(--font-display); letter-spacing: -0.03em; color: var(--sun); }
+.stat .cap { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
+.story { max-width: 62ch; margin: 0 0 0.75rem; }
+.fine { font: 400 0.78rem/1.5 var(--font-mono); color: var(--muted); margin: 0; }
+.pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pills li { padding: 0.7rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 500; }
+.edu { max-width: 640px; }
+.proof-title { margin: 2rem 0 0; }
+.strip.proof { --sw: min(84vw, 520px); align-items: center; }
+.strip.proof .frame img { max-height: 420px; object-fit: cover; object-position: top; }
+#gamer .pills { margin: 0 0 1rem; }
+#gamer .muted { margin-bottom: 1.25rem; }
+.edu .muted { margin: 0; }
+.motto { margin: 1.5rem 0 0; padding: 1.1rem 1.25rem; border-left: 3px solid var(--sun); background: var(--surface); font: 600 1.15rem/1.45 var(--font-display); letter-spacing: -0.01em; display: grid; gap: 0.5rem; }
+.card .bar { height: 3px; width: 2.5rem; background: var(--accent); }
+.card:nth-child(4n+2) .bar { background: var(--purple); }
+.card:nth-child(4n+3) .bar { background: var(--sea); }
+.card:nth-child(4n+4) .bar { background: var(--sun); }
+.card.feature { grid-column: span 1; border-color: var(--sun); }
+.card.feature .name { color: var(--sun); }
+
+/* Work */
+.works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 2.5rem 1.75rem; }
+.work { margin: 0; min-width: 0; }
+.frame { background: var(--surface); padding: 0.8rem; border: 1px solid var(--line); border-radius: 4px; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.work:hover .frame { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 14px 40px rgba(76, 125, 255, 0.35); }
+.frame svg { display: block; width: 100%; height: auto; }
+.work figcaption { margin-top: 0.9rem; display: grid; gap: 0.1rem; }
+.work .title { font: 700 1.02rem/1.25 var(--font-display); letter-spacing: -0.015em; }
+.work .meta { font: 400 0.78rem/1.5 var(--font-mono); color: var(--muted); }
+
+/* Gallery */
+.works { display: block; column-width: 260px; column-gap: 1.75rem; }
+.work { break-inside: avoid; margin: 0 0 2.25rem; }
+button.frame { display: block; width: 100%; cursor: zoom-in; font: inherit; color: inherit; }
+.frame img { display: block; width: 100%; height: auto; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5, 6, 12, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 3.5rem max(16px, env(safe-area-inset-right, 0px)) 1.5rem max(16px, env(safe-area-inset-left, 0px)); }
+.lightbox[hidden] { display: none; }
+.lightbox:not([hidden]) { animation: lbfade 0.25s ease-out; }
+.lightbox:not([hidden]) img { animation: lbzoom 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes lbfade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lbzoom { from { transform: scale(0.86); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.lightbox img { max-width: 100%; max-height: calc(100% - 4rem); object-fit: contain; border: 1px solid var(--line); }
+.lightbox .cap { font: 500 0.85rem/1.4 var(--font-mono); color: var(--muted); text-align: center; }
+.lb-btn { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.lb-btn:hover { border-color: var(--sun); }
+.lb-close { right: max(12px, env(safe-area-inset-right, 0px)); }
+.lb-prev, .lb-next { top: 50%; transform: translateY(-50%); }
+.lb-prev { left: max(8px, env(safe-area-inset-left, 0px)); }
+.lb-next { right: max(8px, env(safe-area-inset-right, 0px)); }
+
+/* Glowing frames: colours come from each image */
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes gspin { to { --ang: 360deg; } }
+.glow { --g1: #4C7DFF; --g2: #9A5CFF; --g3: #2BB5FF; --gi: 1; position: relative; isolation: isolate; border-color: transparent; }
+.glow::before { content: ""; position: absolute; inset: -3px; padding: 3px; border-radius: 7px; z-index: -1; pointer-events: none; background: conic-gradient(from var(--ang), var(--g1), var(--g2), var(--g3), var(--g1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; animation: gspin 4.5s linear infinite; }
+.glow::after { content: ""; position: absolute; inset: -2px; border-radius: 9px; z-index: -2; pointer-events: none; background: conic-gradient(from var(--ang), var(--g1), var(--g2), var(--g3), var(--g1)); filter: blur(16px); opacity: calc(0.25 + 0.6 * var(--gi)); animation: gspin 4.5s linear infinite; }
+
+/* Swipe galleries: plain native scroll-snap, no buttons */
+.strip { position: relative; display: flex; align-items: flex-start; gap: 18px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 2rem calc(50% - var(--sw) / 2) 1.5rem; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; cursor: grab; outline-offset: -3px; }
+.strip::-webkit-scrollbar { display: none; }
+.strip.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.strip.art { --sw: min(62vw, 300px); }
+.strip.games { --sw: min(86vw, 660px); }
+.strip > figure { position: relative; flex: 0 0 var(--sw); min-width: 0; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+.strip .frame { display: block; width: 100%; padding: 0.45rem; background: var(--surface); transform: scale(var(--s, 0.9)); opacity: var(--o, 0.6); will-change: transform, opacity; cursor: pointer; }
+.strip figure.is-active .frame { cursor: zoom-in; }
+.strip figure:hover .frame { transform: scale(var(--s, 0.9)); box-shadow: none; }
+.strip .frame img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+.strip figcaption { margin-top: 1rem; text-align: center; display: grid; gap: 0.1rem; transition: opacity 0.3s; }
+.strip figure:not(.is-active) figcaption { opacity: 0; }
+.strip .title { font: 700 1.02rem/1.25 var(--font-display); letter-spacing: -0.015em; }
+.strip .meta { font: 400 0.78rem/1.5 var(--font-mono); color: var(--muted); }
+.strip figure .glow::before, .strip figure .glow::after { animation-play-state: paused; }
+.strip figure.is-active .glow::before, .strip figure.is-active .glow::after { animation-play-state: running; }
+.hint { text-align: center; margin: 0.5rem 0 0; }
+@media (prefers-reduced-motion: reduce) { .glow::before, .glow::after { animation: none !important; } }
+
+/* Contact */
+.contact { text-align: left; }
+.contact h2 { font-size: clamp(2.1rem, 7vw, 4.4rem); max-width: 14ch; background: linear-gradient(95deg, var(--sea), var(--accent) 45%, var(--purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--accent); }
+.contact .row { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin-top: 2rem; }
+.email { font: 500 1.1rem/1.3 var(--font-mono); overflow-wrap: anywhere; user-select: all; color: var(--sun); }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; font: 500 0.9rem/1.4 var(--font-mono); color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+
+/* Starry night sky (stars are drawn on the canvas) */
+.aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(180deg, #03040d 0%, #070a1f 45%, #140c33 80%, #1d1146 100%); }
+.aurora i { display: none; }
+#paint { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.aurora.gl #paint { display: block; }
+.aurora.gl i.a1, .aurora.gl i.a2 { display: none; }
+.aurora i.a1, .aurora i.a2 { display: block; position: absolute; inset: -9%; background: url(art/sky.jpg) center / cover no-repeat; will-change: transform; }
+.aurora i.a1 { animation: skypan 70s ease-in-out infinite alternate; }
+.aurora i.a2 { mix-blend-mode: screen; opacity: 0.32; transform: scaleX(-1); animation: skyswirl 46s ease-in-out infinite alternate; }
+.aurora::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(3, 4, 13, 0.6), rgba(3, 4, 13, 0.78)), radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(3, 4, 13, 0.55)); }
+@keyframes skypan { from { transform: translate3d(-3%, -1.5%, 0) scale(1.06) rotate(-0.8deg); } to { transform: translate3d(3%, 1.5%, 0) scale(1.18) rotate(0.8deg); } }
+@keyframes skyswirl { from { transform: scaleX(-1) translate3d(-4%, 2%, 0) scale(1.12) rotate(1.5deg); } to { transform: scaleX(-1) translate3d(4%, -2%, 0) scale(1.22) rotate(-1.5deg); } }
+
+/* Loading screen shown inside frames until the picture arrives */
+.ld { position: absolute; inset: 0.45rem; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 0.9rem; overflow: hidden; background: linear-gradient(110deg, #070b26 30%, #15207a 50%, #070b26 70%) 120% 0 / 250% 100%; animation: ldsweep 1.8s linear infinite; transition: opacity 0.35s; }
+.ld.out { opacity: 0; pointer-events: none; }
+.ld .orb { position: relative; width: 54px; height: 54px; }
+.ld .orb::before, .ld .orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }
+.ld .orb::before { background: conic-gradient(from 0deg, transparent 0 25%, #4C7DFF, #2BB5FF, #FFD60A, transparent 80%); animation: halospin 1.1s linear infinite; }
+.ld .orb::after { inset: 9px; background: conic-gradient(from 180deg, transparent 0 30%, #FFD60A, #9A5CFF, transparent 85%); animation: halospin 1.7s linear infinite reverse; }
+.ld .orb i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #FFD60A; box-shadow: 0 0 14px 3px rgba(255, 214, 10, 0.85); animation: ldpulse 1.4s ease-in-out infinite; }
+.ld .txt { font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.28em; text-transform: uppercase; color: #9FB4FF; }
+.ld .txt::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: lddots 1.2s steps(4) infinite; }
+@keyframes ldsweep { to { background-position: -120% 0; } }
+@keyframes ldpulse { 0%, 100% { transform: scale(0.7); opacity: 0.7; } 50% { transform: scale(1.25); opacity: 1; } }
+@keyframes lddots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+.lightbox .ld { inset: 0; margin: auto; width: min(70vw, 420px); height: min(44vh, 300px); z-index: 1; border: 1px solid var(--line); }
+
+/* Profile photo with a looping halo */
+.avatar { position: relative; width: min(68%, 256px); aspect-ratio: 1; margin: 4rem auto 4.2rem; }
+.avatar > img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: cover; border-radius: 50%; background: var(--surface2); z-index: 3; box-shadow: 0 0 0 3px rgba(6, 8, 24, 0.7), 0 0 22px rgba(0, 0, 0, 0.55); }
+.avatar .halo { display: none; }
+.cloudset { position: absolute; inset: -25.2%; z-index: 1; pointer-events: none; }
+.cloudset .cl { position: absolute; max-width: none; user-select: none; will-change: transform; }
+.cloudset .base { inset: 0; width: 100%; height: 100%; animation: spin 90s linear infinite; }
+.cloudset .arcs { inset: 0; width: 100%; height: 100%; animation: spinr 70s linear infinite; }
+.cloudset .sv { left: var(--x); top: var(--y); width: var(--s); height: auto; aspect-ratio: 1; margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); animation: spin var(--d) linear infinite; }
+.cloudset .sv.rv { animation-direction: reverse; }
+.avatar::after { content: ""; position: absolute; inset: 4.2%; border-radius: 50%; border: 2px solid rgba(255, 214, 10, 0.8); box-shadow: 0 0 12px rgba(255, 214, 10, 0.45), inset 0 0 8px rgba(255, 214, 10, 0.25); z-index: 4; pointer-events: none; }
+.hud-top, .hud .rows { position: relative; z-index: 5; }
+@keyframes clouda { from { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.035); } to { transform: rotate(360deg) scale(1); } }
+@keyframes cloudb { from { transform: rotate(360deg) scale(1.02); } 50% { transform: rotate(180deg) scale(0.985); } to { transform: rotate(0deg) scale(1.02); } }
+.halo { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 18%, var(--sea), var(--accent), var(--purple), var(--sun), transparent 78%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); animation: halospin 2.6s linear infinite; }
+.halo.glow { filter: blur(10px); opacity: 0.85; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px)); mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px)); }
+.halo.dash { inset: 3.5%; background: none; -webkit-mask: none; mask: none; border: 2px dashed var(--sun); opacity: 0.8; animation: halospin 14s linear infinite reverse; }
+.halo.rays { inset: -7%; background: repeating-conic-gradient(from 0deg, rgba(255, 214, 10, 0.75) 0 2.5deg, transparent 2.5deg 11.25deg); -webkit-mask: radial-gradient(farthest-side, transparent 80%, #000 83%, #000 90%, transparent 100%); mask: radial-gradient(farthest-side, transparent 80%, #000 83%, #000 90%, transparent 100%); animation: halospin 40s linear infinite; opacity: 0.9; filter: drop-shadow(0 0 6px rgba(255, 214, 10, 0.6)); }
+@keyframes halospin { to { transform: rotate(360deg); } }
+
+/* Swatches */
+.swatches { display: flex; align-items: center; gap: 0.5rem; }
+.swatches .label { margin-right: 0.25rem; }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; background: var(--c); transition: transform 0.15s, border-color 0.15s; }
+.sw:hover { transform: scale(1.2); }
+.sw[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 12px var(--c); }
+
+/* Reaction game */
+.game { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem; align-items: stretch; }
+.pad { min-height: 240px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); font: 700 clamp(1.3rem, 3.6vw, 2rem)/1.2 var(--font-display); letter-spacing: -0.02em; cursor: pointer; padding: 1.5rem; text-align: center; display: flex; align-items: center; justify-content: center; transition: background 0.1s, border-color 0.1s; user-select: none; }
+.pad[data-state="wait"] { background: #3A0F1E; border-color: #FF4D6D; }
+.pad[data-state="go"] { background: var(--sun); color: var(--on-sun); border-color: var(--sun); }
+.pad[data-state="done"] { background: var(--surface2); border-color: var(--accent); }
+.scores { display: grid; gap: 1rem; align-content: start; }
+.big { font: 800 2.6rem/1 var(--font-display); letter-spacing: -0.03em; color: var(--sun); margin-top: 0.4rem; }
+.rank { font: 500 0.85rem/1.4 var(--font-mono); color: var(--muted); margin-top: 0.3rem; }
+
+@media (max-width: 860px) {
+  .game { grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 2rem 3rem; }
+  .about { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  section { padding-block: 3rem; }
+}
+@media (max-width: 500px) {
+  .card.feature { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .track, .ring, .caret, .brand::before, .halo, .aurora i, .swirl i, .ld, .ld .orb::before, .ld .orb::after, .ld .orb i { animation: none; }
+  .btn, .card, .frame, .meter-fill { transition: none; }
+}
+</style>
+
+<div class="aurora" id="aurora" aria-hidden="true"><canvas id="paint"></canvas><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i><i class="a5"></i></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="#top">Deanluven D. Madongit</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#roles">Roles</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#play">Play</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#gamer">Gaming</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="swatches" role="group" aria-label="Accent colour">
+      <span class="label">Glow</span>
+      <button class="sw" type="button" style="--c:#4C7DFF" data-a="#4C7DFF" data-b="#9A5CFF" aria-label="Blue" aria-pressed="true"></button>
+      <button class="sw" type="button" style="--c:#9A5CFF" data-a="#9A5CFF" data-b="#4C7DFF" aria-label="Purple" aria-pressed="false"></button>
+      <button class="sw" type="button" style="--c:#FFD60A" data-a="#FFD60A" data-b="#9A5CFF" aria-label="Yellow" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <span class="label hot">Portfolio &middot; 2026</span>
+        <h1><span data-scramble>Deanluven</span><span data-scramble>D. Madongit</span></h1>
+        <p class="typed-line">&gt; now playing as <b id="typed">Artist</b><span class="caret" aria-hidden="true"></span></p>
+        <p class="lede">Artist, editor, clipper, content creator, student, helper and leader. Dream big, stay creative.</p>
+        <div class="actions">
+          <a class="btn primary" href="#contact">Get in touch</a>
+          <a class="btn" href="#roles">See what I do</a>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="swirl" id="swirl" aria-hidden="true"><i></i><i class="two"></i></div>
+        <div class="hud-top"><span class="label hot">Player one</span><span class="label">Online</span></div>
+        <div class="avatar" aria-label="Profile photo with an animated halo">
+          <div class="cloudset" aria-hidden="true">
+            <img class="cl base" src="fr2/base.webp" alt="" width="860" height="860">
+            <img class="cl arcs" src="fr2/arcs.webp" alt="" width="860" height="860">
+            <img class="cl sv" src="fr2/swirl.webp" alt="" style="--x:68.9%;--y:23.0%;--s:27.0%;--d:22s" width="360" height="360">
+            <img class="cl sv rv" src="fr2/swirl2.webp" alt="" style="--x:77.6%;--y:73.1%;--s:17.0%;--d:16s" width="360" height="360">
+            <img class="cl sv" src="fr2/bstar.webp" alt="" style="--x:30.5%;--y:77.9%;--s:21.0%;--d:30s" width="360" height="360">
+            <img class="cl sv rv" src="fr2/star1.webp" alt="" style="--x:14.3%;--y:37.0%;--s:13.0%;--d:12s" width="360" height="360">
+            <img class="cl sv" src="fr2/star2.webp" alt="" style="--x:27.9%;--y:18.5%;--s:14.0%;--d:18s" width="360" height="360">
+            <img class="cl sv rv" src="fr2/star3.webp" alt="" style="--x:50.0%;--y:90.0%;--s:11.0%;--d:10s" width="360" height="360">
+          </div>
+          <span class="halo glow" aria-hidden="true"></span>
+          <span class="halo" aria-hidden="true"></span>
+          <span class="halo dash" aria-hidden="true"></span>
+          <img src="art/profile.jpg" width="640" height="640" alt="Deanluven D. Madongit">
+        </div>
+        <dl class="rows">
+          <dt>Name</dt><dd>Deanluven D. Madongit</dd>
+          <dt>Status</dt><dd class="on">&#9679; Online</dd>
+          <dt>Ego</dt><dd>Overflowing</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="track">
+        <span>Editor</span><span class="sep">+</span><span>Artist</span><span class="sep">+</span><span>Student</span><span class="sep">+</span><span>Content Creator</span><span class="sep">+</span><span>Helper</span><span class="sep">+</span><span>Clipper</span><span class="sep">+</span><span>Leader</span><span class="sep">+</span>
+        <span>Editor</span><span class="sep">+</span><span>Artist</span><span class="sep">+</span><span>Student</span><span class="sep">+</span><span>Content Creator</span><span class="sep">+</span><span>Helper</span><span class="sep">+</span><span>Clipper</span><span class="sep">+</span><span>Leader</span><span class="sep">+</span>
+      </div>
+    </div>
+
+    <section id="about">
+      <div class="head">
+        <h2>About me</h2>
+        <span class="label">Bio</span>
+      </div>
+      <div class="about">
+        <div>
+          <p class="pull">Welcome to my website! &#10024;</p>
+          <p>I'm a passionate Editor, Artist, Student, Content Creator, Helper, Clipper, and Leader who loves creativity, learning, and inspiring others.</p>
+          <p>I'm a BSIT student at the University of the Cordilleras, majoring in network security. Before all of that, my time was mostly about art, games, and spending it on whatever I felt like.</p>
+          <p>Then I met a friend at UC who asked if I wanted to make money while I was still in school. I said yes. He taught me how to edit, and I kept at it. I earned my first dollar within a month, and we've been good friends ever since.</p>
+          <p>I'm still learning. The progress has been slow, but I'm getting better with every project.</p>
+          <p>This is more than just a website. It's a place where creativity, passion, and ambition come together. Welcome to my world! &#128640;</p>
+          <blockquote class="motto"><span class="label hot">My motto</span>&ldquo;Dream big, stay creative, keep learning, and never stop improving.&rdquo;</blockquote>
+        </div>
+        <div class="panel">
+          <span class="label hot">Ego meter</span>
+          <div class="meter-bar" role="progressbar" aria-label="Ego level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="meter-fill" id="fill"></div></div>
+          <div class="meter-read" aria-live="polite"><span id="msg">Idle. Press charge.</span><span class="pct" id="pct">0%</span></div>
+          <div class="actions">
+            <button class="btn primary" type="button" id="charge">Charge up</button>
+            <button class="btn" type="button" id="reset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roles">
+      <div class="head">
+        <h2>What I do</h2>
+        <span class="label">Roles</span>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="bar"></span><span class="name"><span class="ico" aria-hidden="true">&#127912;</span> Artist</span><span class="desc">Bringing imagination to life through creative designs and artwork.</span></div>
+        <div class="card"><span class="bar"></span><span class="name"><span class="ico" aria-hidden="true">&#127916;</span> Editor &amp; Clipper</span><span class="desc">Turning ordinary moments into amazing edits and memorable clips.</span></div>
+        <div class="card"><span class="bar"></span><span class="name"><span class="ico" aria-hidden="true">&#128241;</span> Content Creator</span><span class="desc">Creating entertaining, inspiring, and engaging content.</span></div>
+        <div class="card"><span class="bar"></span><span class="name"><span class="ico" aria-hidden="true">&#128218;</span> Student</span><span class="desc">Always learning, improving, and discovering new possibilities.</span></div>
+        <div class="card"><span class="bar"></span><span class="name"><span class="ico" aria-hidden="true">&#129309;</span> Helper</span><span class="desc">Always willing to support, guide, and help others.</span></div>
+        <div class="card feature"><span class="bar"></span><span class="name"><span class="ico" aria-hidden="true">&#128081;</span> Leader</span><span class="desc">Motivating others, sharing ideas, and leading with confidence.</span></div>
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="head">
+        <h2>Experience</h2>
+        <span class="label">Editing &middot; clipping</span>
+      </div>
+      <h3 class="job">Video editor and clipper</h3>
+      <p class="muted">About 2 months so far, learning on real projects and getting better each week.</p>
+      <div class="stats">
+        <div class="stat"><span class="num">2</span><span class="cap">months of editing</span></div>
+        <div class="stat"><span class="num">128</span><span class="cap">projects in my CapCut library</span></div>
+        <div class="stat"><span class="num">20.1K</span><span class="cap">views on my YouTube channel in 28 days</span></div>
+      </div>
+      <p class="story">I started editing because a friend showed me how, and I've kept going ever since. I edit short clips and shorts, and my first payment came within a month of starting. I'm still building my skills, and I'm not afraid to say I'm still learning.</p>
+      <h3 class="job proof-title">Proof of my edits</h3>
+      <div class="strip proof" id="pstrip" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Proof of my editing work">
+        <figure>
+          <button class="frame glow" type="button" data-set="proof" data-idx="0" data-full="art/p1.jpg" data-title="YouTube Studio" data-meta="20.1K views in 28 days, Oct 24 to Nov 20, 2026" style="--g1:#FF4D4D;--g2:#9A5CFF;--g3:#4C7DFF" aria-label="View YouTube Studio analytics larger">
+            <img src="art/p1.jpg" width="1366" height="680" loading="lazy" alt="YouTube Studio analytics showing 20.1K views in 28 days">
+          </button>
+          <figcaption><span class="title">YouTube Studio</span><span class="meta">20.1K views &middot; Oct 24 to Nov 20, 2026</span></figcaption>
+        </figure>
+        <figure>
+          <button class="frame glow" type="button" data-set="proof" data-idx="1" data-full="art/p2.jpg" data-title="CapCut library" data-meta="128 projects, screenshot from Nov 21, 2026" style="--g1:#00D5E6;--g2:#4C7DFF;--g3:#FFD60A" aria-label="View CapCut library larger">
+            <img src="art/p2.jpg" width="720" height="1540" loading="lazy" alt="CapCut library showing 128 projects">
+          </button>
+          <figcaption><span class="title">CapCut library</span><span class="meta">128 projects &middot; Nov 21, 2026</span></figcaption>
+        </figure>
+      </div>
+      <p class="label hint">Swipe sideways. Tap the centre one to zoom.</p>
+      <p class="fine">YouTube views are from YouTube Studio, 28 days ending Nov 20, 2026.</p>
+    </section>
+
+    <section id="skills">
+      <div class="head">
+        <h2>Skills</h2>
+        <span class="label">What I use</span>
+      </div>
+      <ul class="pills">
+        <li>Video editing in CapCut</li>
+        <li>Content clipping</li>
+        <li>Drawing and art</li>
+        <li>Gaming</li>
+        <li>Learning network security</li>
+      </ul>
+    </section>
+
+    <section id="education">
+      <div class="head">
+        <h2>Education</h2>
+        <span class="label">Currently studying</span>
+      </div>
+      <div class="panel edu">
+        <h3 class="job">Bachelor of Science in Information Technology</h3>
+        <p class="muted">University of the Cordilleras &middot; Major in Network Security</p>
+      </div>
+    </section>
+
+    <section id="play">
+      <div class="head">
+        <h2>Pro player test</h2>
+        <span class="label">Reaction speed</span>
+      </div>
+      <div class="game">
+        <button class="pad" id="pad" type="button" data-state="idle">Click to start</button>
+        <div class="scores">
+          <div class="panel"><span class="label">Last</span><div class="big" id="last">--</div><div class="rank" id="rank">Beat the pro. Click when it turns yellow.</div></div>
+          <div class="panel"><span class="label hot">Best</span><div class="big" id="best">--</div><div class="rank">Pro player level: under 250 ms</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="head">
+        <h2>Selected work</h2>
+        <span class="label">Sketchbook &middot; 18 pieces</span>
+      </div>
+      <div class="strip art" id="flow" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Artwork">
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="0" data-full="art/01.jpg" data-title="Bankai" data-meta="Pencil and red pencil" style="--g1:#4C7DFF;--g2:#9A5CFF;--g3:#2BB5FF" aria-label="View Bankai larger">
+            <img src="art/01.jpg" width="825" height="1100" loading="lazy" alt="Bankai, pencil and red pencil">
+          </button>
+          <figcaption>
+            <span class="title">Bankai</span>
+            <span class="meta">Pencil and red pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="1" data-full="art/02.jpg" data-title="Vados Lorde" data-meta="Pencil" style="--g1:#9A5CFF;--g2:#FFD60A;--g3:#4C7DFF" aria-label="View Vados Lorde larger">
+            <img src="art/02.jpg" width="825" height="1100" loading="lazy" alt="Vados Lorde, pencil">
+          </button>
+          <figcaption>
+            <span class="title">Vados Lorde</span>
+            <span class="meta">Pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="2" data-full="art/03.jpg" data-title="Purple Gaze" data-meta="Ink and marker" style="--g1:#2BB5FF;--g2:#4C7DFF;--g3:#9A5CFF" aria-label="View Purple Gaze larger">
+            <img src="art/03.jpg" width="1100" height="825" loading="lazy" alt="Purple Gaze, ink and marker">
+          </button>
+          <figcaption>
+            <span class="title">Purple Gaze</span>
+            <span class="meta">Ink and marker</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="3" data-full="art/04.jpg" data-title="Goggles" data-meta="Ink and pencil" style="--g1:#E5D84E;--g2:#FFD60A;--g3:#4C7DFF" aria-label="View Goggles larger">
+            <img src="art/04.jpg" width="1100" height="619" loading="lazy" alt="Goggles, ink and pencil">
+          </button>
+          <figcaption>
+            <span class="title">Goggles</span>
+            <span class="meta">Ink and pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="4" data-full="art/17.jpg" data-title="Manga Page" data-meta="Ink on paper" style="--g1:#E58B4E;--g2:#4C7DFF;--g3:#9A5CFF" aria-label="View Manga Page larger">
+            <img src="art/17.jpg" width="1100" height="759" loading="lazy" alt="Manga Page, ink on paper">
+          </button>
+          <figcaption>
+            <span class="title">Manga Page</span>
+            <span class="meta">Ink on paper</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="5" data-full="art/05.jpg" data-title="Red Staff" data-meta="Colored pencil and ink" style="--g1:#E5734E;--g2:#9A5CFF;--g3:#FFD60A" aria-label="View Red Staff larger">
+            <img src="art/05.jpg" width="825" height="1100" loading="lazy" alt="Red Staff, colored pencil and ink">
+          </button>
+          <figcaption>
+            <span class="title">Red Staff</span>
+            <span class="meta">Colored pencil and ink</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="6" data-full="art/06.jpg" data-title="Cat Pile" data-meta="Colored pencil" style="--g1:#E5B64E;--g2:#2BB5FF;--g3:#4C7DFF" aria-label="View Cat Pile larger">
+            <img src="art/06.jpg" width="825" height="1100" loading="lazy" alt="Cat Pile, colored pencil">
+          </button>
+          <figcaption>
+            <span class="title">Cat Pile</span>
+            <span class="meta">Colored pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="7" data-full="art/07.jpg" data-title="Forest Hunter" data-meta="Colored pencil" style="--g1:#E5BD4E;--g2:#FFD60A;--g3:#4C7DFF" aria-label="View Forest Hunter larger">
+            <img src="art/07.jpg" width="483" height="1100" loading="lazy" alt="Forest Hunter, colored pencil">
+          </button>
+          <figcaption>
+            <span class="title">Forest Hunter</span>
+            <span class="meta">Colored pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="8" data-full="art/08.jpg" data-title="The Veiled Virgin" data-meta="Pencil" style="--g1:#4C7DFF;--g2:#9A5CFF;--g3:#2BB5FF" aria-label="View The Veiled Virgin larger">
+            <img src="art/08.jpg" width="825" height="1100" loading="lazy" alt="The Veiled Virgin, pencil">
+          </button>
+          <figcaption>
+            <span class="title">The Veiled Virgin</span>
+            <span class="meta">Pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="9" data-full="art/09.jpg" data-title="Sleeper" data-meta="Pencil" style="--g1:#9A5CFF;--g2:#FFD60A;--g3:#4C7DFF" aria-label="View Sleeper larger">
+            <img src="art/09.jpg" width="825" height="1100" loading="lazy" alt="Sleeper, pencil">
+          </button>
+          <figcaption>
+            <span class="title">Sleeper</span>
+            <span class="meta">Pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="10" data-full="art/10.jpg" data-title="Ribbons in the Wind" data-meta="Pencil" style="--g1:#2BB5FF;--g2:#4C7DFF;--g3:#9A5CFF" aria-label="View Ribbons in the Wind larger">
+            <img src="art/10.jpg" width="825" height="1100" loading="lazy" alt="Ribbons in the Wind, pencil">
+          </button>
+          <figcaption>
+            <span class="title">Ribbons in the Wind</span>
+            <span class="meta">Pencil</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="11" data-full="art/11.jpg" data-title="Roses" data-meta="Pencil study" style="--g1:#FFD60A;--g2:#4C7DFF;--g3:#9A5CFF" aria-label="View Roses larger">
+            <img src="art/11.jpg" width="825" height="1100" loading="lazy" alt="Roses, pencil study">
+          </button>
+          <figcaption>
+            <span class="title">Roses</span>
+            <span class="meta">Pencil study</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="12" data-full="art/12.jpg" data-title="Wink" data-meta="Pencil sketch" style="--g1:#4C7DFF;--g2:#9A5CFF;--g3:#2BB5FF" aria-label="View Wink larger">
+            <img src="art/12.jpg" width="825" height="1100" loading="lazy" alt="Wink, pencil sketch">
+          </button>
+          <figcaption>
+            <span class="title">Wink</span>
+            <span class="meta">Pencil sketch</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="13" data-full="art/13.jpg" data-title="Hotdog" data-meta="Pencil sketch" style="--g1:#9A5CFF;--g2:#FFD60A;--g3:#4C7DFF" aria-label="View Hotdog larger">
+            <img src="art/13.jpg" width="825" height="1100" loading="lazy" alt="Hotdog, pencil sketch">
+          </button>
+          <figcaption>
+            <span class="title">Hotdog</span>
+            <span class="meta">Pencil sketch</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="14" data-full="art/14.jpg" data-title="Hand Study" data-meta="Pencil study" style="--g1:#2BB5FF;--g2:#4C7DFF;--g3:#9A5CFF" aria-label="View Hand Study larger">
+            <img src="art/14.jpg" width="825" height="1100" loading="lazy" alt="Hand Study, pencil study">
+          </button>
+          <figcaption>
+            <span class="title">Hand Study</span>
+            <span class="meta">Pencil study</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="15" data-full="art/15r.jpg" data-title="Loose Sketch" data-meta="Pencil sketch" style="--g1:#FFD60A;--g2:#4C7DFF;--g3:#9A5CFF" aria-label="View Loose Sketch larger">
+            <img src="art/15r.jpg" width="825" height="1100" loading="lazy" alt="Loose Sketch, pencil sketch">
+          </button>
+          <figcaption>
+            <span class="title">Loose Sketch</span>
+            <span class="meta">Pencil sketch</span>
+          </figcaption>
+        </figure>
+
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="16" data-full="art/16.jpg" data-title="Open Sketchbook" data-meta="Pencil" style="--g1:#4C7DFF;--g2:#9A5CFF;--g3:#2BB5FF" aria-label="View Open Sketchbook larger">
+            <img src="art/16.jpg" width="825" height="1100" loading="lazy" alt="Open Sketchbook, pencil">
+          </button>
+          <figcaption>
+            <span class="title">Open Sketchbook</span>
+            <span class="meta">Pencil</span>
+          </figcaption>
+        </figure>
+        <figure class="work">
+          <button class="frame glow" type="button" data-set="art" data-idx="17" data-full="art/18.jpg" data-title="Shampoo Sketches" data-meta="Pencil" style="--g1:#FF8FC7;--g2:#9A5CFF;--g3:#4C7DFF" aria-label="View Shampoo Sketches larger">
+            <img src="art/18.jpg" width="1413" height="1102" loading="lazy" alt="Shampoo Sketches, pencil">
+          </button>
+          <figcaption>
+            <span class="title">Shampoo Sketches</span>
+            <span class="meta">Pencil</span>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="label hint">Swipe sideways. Tap the centre piece to zoom.</p>
+    </section>
+
+    <section id="gamer">
+      <div class="head">
+        <h2>Game profile</h2>
+        <span class="label hot">Mobile Legends</span>
+      </div>
+      <p class="muted">Away from editing, this is where I spend my time. Benedetta is my most played hero.</p>
+      <div class="stats">
+        <div class="stat"><span class="num">969</span><span class="cap">matches on Benedetta</span></div>
+        <div class="stat"><span class="num">60.8%</span><span class="cap">win rate on Benedetta</span></div>
+        <div class="stat"><span class="num">3885</span><span class="cap">highest hero power, on Benedetta</span></div>
+      </div>
+      <ul class="pills">
+        <li>Gusion &middot; 444 matches &middot; 59.9% win rate</li>
+        <li>Fanny &middot; 278 matches &middot; 43.2% win rate</li>
+        <li>Benedetta title: Suyo No.1</li>
+        <li>Benedetta title: Sagada No.2</li>
+        <li>Benedetta title: Mountain Province No.22</li>
+      </ul>
+      <div class="strip games" id="mstrip" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Mobile Legends profile screenshots">
+        <figure>
+          <button class="frame glow" type="button" data-set="mlbb" data-idx="0" data-full="art/m01.jpg" data-title="Favorite heroes" data-meta="Mobile Legends · Benedetta, 969 matches" style="--g1:#4C8DFF;--g2:#C94CFF;--g3:#FF5C8A" aria-label="View Favorite heroes larger">
+            <img src="art/m01.jpg" width="1400" height="615" loading="lazy" alt="Favorite heroes, Mobile Legends, Benedetta, 969 matches">
+          </button>
+          <figcaption>
+            <span class="title">Favorite heroes</span>
+            <span class="meta">Mobile Legends &middot; Benedetta, 969 matches</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <button class="frame glow" type="button" data-set="mlbb" data-idx="1" data-full="art/m02.jpg" data-title="Match history" data-meta="Mobile Legends · Recent wins · Ranked, Classic, Card Brawl" style="--g1:#9A5CFF;--g2:#FF4DA6;--g3:#4C7DFF" aria-label="View Match history larger">
+            <img src="art/m02.jpg" width="1400" height="615" loading="lazy" alt="Match history, Mobile Legends, Recent wins · Ranked, Classic, Card Brawl">
+          </button>
+          <figcaption>
+            <span class="title">Match history</span>
+            <span class="meta">Mobile Legends &middot; Recent wins · Ranked, Classic, Card Brawl</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <button class="frame glow" type="button" data-set="mlbb" data-idx="2" data-full="art/m03.jpg" data-title="Beginner title" data-meta="Mobile Legends · Benedetta · Suyo No.1" style="--g1:#8FD3FF;--g2:#4C7DFF;--g3:#C9E6FF" aria-label="View Beginner title larger">
+            <img src="art/m03.jpg" width="1400" height="615" loading="lazy" alt="Beginner title, Mobile Legends, Benedetta · Suyo No.1">
+          </button>
+          <figcaption>
+            <span class="title">Beginner title</span>
+            <span class="meta">Mobile Legends &middot; Benedetta · Suyo No.1</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <button class="frame glow" type="button" data-set="mlbb" data-idx="3" data-full="art/m04.jpg" data-title="Junior title" data-meta="Mobile Legends · Benedetta · Sagada No.2" style="--g1:#FF5C6C;--g2:#FFB04C;--g3:#9A5CFF" aria-label="View Junior title larger">
+            <img src="art/m04.jpg" width="1400" height="615" loading="lazy" alt="Junior title, Mobile Legends, Benedetta · Sagada No.2">
+          </button>
+          <figcaption>
+            <span class="title">Junior title</span>
+            <span class="meta">Mobile Legends &middot; Benedetta · Sagada No.2</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <button class="frame glow" type="button" data-set="mlbb" data-idx="4" data-full="art/m05.jpg" data-title="Senior title" data-meta="Mobile Legends · Benedetta · Mountain Province No.22" style="--g1:#FFD60A;--g2:#FF9A3C;--g3:#FF5C6C" aria-label="View Senior title larger">
+            <img src="art/m05.jpg" width="1400" height="615" loading="lazy" alt="Senior title, Mobile Legends, Benedetta · Mountain Province No.22">
+          </button>
+          <figcaption>
+            <span class="title">Senior title</span>
+            <span class="meta">Mobile Legends &middot; Benedetta · Mountain Province No.22</span>
+          </figcaption>
+        </figure>
+
+      </div>
+      <p class="label hint">Swipe sideways. Tap the centre shot to zoom.</p>
+    </section>
+
+    <section id="gaming">
+      <div class="head">
+        <h2>Gameplay shots</h2>
+        <span class="label hot">Screenshots &middot; 19</span>
+      </div>
+      <div class="strip games" id="strip" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Gaming screenshots">
+        <figure class="gcard" data-cat="Mobile Legends">
+          <button class="frame glow" type="button" data-set="game" data-idx="0" data-full="art/g01.jpg" data-title="Savage" data-meta="Mobile Legends · 11 times" style="--g1:#4E85E5;--g2:#574EE5;--g3:#A94EE5" aria-label="View Savage larger">
+            <img src="art/g01.jpg" width="1400" height="615" loading="lazy" alt="Savage, mobile legends · 11 times">
+          </button>
+          <figcaption>
+            <span class="title">Savage</span>
+            <span class="meta">Mobile Legends · 11 times</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Mobile Legends">
+          <button class="frame glow" type="button" data-set="game" data-idx="1" data-full="art/g02.jpg" data-title="Maniac" data-meta="Mobile Legends · 43 times" style="--g1:#4E73E5;--g2:#E54EA5;--g3:#D44EE5" aria-label="View Maniac larger">
+            <img src="art/g02.jpg" width="1400" height="615" loading="lazy" alt="Maniac, mobile legends · 43 times">
+          </button>
+          <figcaption>
+            <span class="title">Maniac</span>
+            <span class="meta">Mobile Legends · 43 times</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Call of Duty">
+          <button class="frame glow" type="button" data-set="game" data-idx="2" data-full="art/g03.jpg" data-title="Level 400" data-meta="Call of Duty Mobile · vados_lorde" style="--g1:#E5904E;--g2:#FFD60A;--g3:#4C7DFF" aria-label="View Level 400 larger">
+            <img src="art/g03.jpg" width="1400" height="615" loading="lazy" alt="Level 400, call of duty mobile · vados_lorde">
+          </button>
+          <figcaption>
+            <span class="title">Level 400</span>
+            <span class="meta">Call of Duty Mobile · vados_lorde</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Call of Duty">
+          <button class="frame glow" type="button" data-set="game" data-idx="3" data-full="art/g04.jpg" data-title="Lava Remix" data-meta="Call of Duty Mobile · Battle Royale" style="--g1:#4E9FE5;--g2:#4C7DFF;--g3:#9A5CFF" aria-label="View Lava Remix larger">
+            <img src="art/g04.jpg" width="1400" height="615" loading="lazy" alt="Lava Remix, call of duty mobile · battle royale">
+          </button>
+          <figcaption>
+            <span class="title">Lava Remix</span>
+            <span class="meta">Call of Duty Mobile · Battle Royale</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Call of Duty">
+          <button class="frame glow" type="button" data-set="game" data-idx="4" data-full="art/g05.jpg" data-title="Under the Pipe" data-meta="Call of Duty Mobile · Scout class" style="--g1:#E5AE4E;--g2:#4EA1E5;--g3:#9A5CFF" aria-label="View Under the Pipe larger">
+            <img src="art/g05.jpg" width="1400" height="615" loading="lazy" alt="Under the Pipe, call of duty mobile · scout class">
+          </button>
+          <figcaption>
+            <span class="title">Under the Pipe</span>
+            <span class="meta">Call of Duty Mobile · Scout class</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="5" data-full="art/g06.jpg" data-title="Stone Cellar" data-meta="Minecraft · Day 226" style="--g1:#E5993F;--g2:#2BB5FF;--g3:#4C7DFF" aria-label="View Stone Cellar larger">
+            <img src="art/g06.jpg" width="1400" height="615" loading="lazy" alt="Stone Cellar, minecraft · day 226">
+          </button>
+          <figcaption>
+            <span class="title">Stone Cellar</span>
+            <span class="meta">Minecraft · Day 226</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="6" data-full="art/g07.jpg" data-title="Stone Manor" data-meta="Minecraft · Day 317" style="--g1:#5696FD;--g2:#8BE54E;--g3:#E5704E" aria-label="View Stone Manor larger">
+            <img src="art/g07.jpg" width="1400" height="615" loading="lazy" alt="Stone Manor, minecraft · day 317">
+          </button>
+          <figcaption>
+            <span class="title">Stone Manor</span>
+            <span class="meta">Minecraft · Day 317</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="7" data-full="art/g08.jpg" data-title="Obsidian Camp" data-meta="Minecraft · Day 341" style="--g1:#9BE51E;--g2:#E57214;--g3:#4C7DFF" aria-label="View Obsidian Camp larger">
+            <img src="art/g08.jpg" width="1400" height="615" loading="lazy" alt="Obsidian Camp, minecraft · day 341">
+          </button>
+          <figcaption>
+            <span class="title">Obsidian Camp</span>
+            <span class="meta">Minecraft · Day 341</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="8" data-full="art/g09.jpg" data-title="Cherry Colosseum" data-meta="Minecraft · Day 394" style="--g1:#56A1FD;--g2:#C3E54E;--g3:#E5704E" aria-label="View Cherry Colosseum larger">
+            <img src="art/g09.jpg" width="1400" height="615" loading="lazy" alt="Cherry Colosseum, minecraft · day 394">
+          </button>
+          <figcaption>
+            <span class="title">Cherry Colosseum</span>
+            <span class="meta">Minecraft · Day 394</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="9" data-full="art/g10.jpg" data-title="Medieval Mansion" data-meta="Minecraft · Day 441" style="--g1:#4E76E5;--g2:#E5614E;--g3:#2BB5FF" aria-label="View Medieval Mansion larger">
+            <img src="art/g10.jpg" width="1400" height="614" loading="lazy" alt="Medieval Mansion, minecraft · day 441">
+          </button>
+          <figcaption>
+            <span class="title">Medieval Mansion</span>
+            <span class="meta">Minecraft · Day 441</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="10" data-full="art/g11.jpg" data-title="The Church" data-meta="Minecraft · Day 514" style="--g1:#5591FB;--g2:#BE27E5;--g3:#8CE54E" aria-label="View The Church larger">
+            <img src="art/g11.jpg" width="1400" height="615" loading="lazy" alt="The Church, minecraft · day 514">
+          </button>
+          <figcaption>
+            <span class="title">The Church</span>
+            <span class="meta">Minecraft · Day 514</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="11" data-full="art/g12.jpg" data-title="The Cathedral" data-meta="Minecraft · Day 514" style="--g1:#87E51A;--g2:#5594FA;--g3:#E5CD4E" aria-label="View The Cathedral larger">
+            <img src="art/g12.jpg" width="1400" height="615" loading="lazy" alt="The Cathedral, minecraft · day 514">
+          </button>
+          <figcaption>
+            <span class="title">The Cathedral</span>
+            <span class="meta">Minecraft · Day 514</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="12" data-full="art/g13.jpg" data-title="Cathedral Hall" data-meta="Minecraft · Day 547" style="--g1:#E5851E;--g2:#4EE5DF;--g3:#9A5CFF" aria-label="View Cathedral Hall larger">
+            <img src="art/g13.jpg" width="1400" height="615" loading="lazy" alt="Cathedral Hall, minecraft · day 547">
+          </button>
+          <figcaption>
+            <span class="title">Cathedral Hall</span>
+            <span class="meta">Minecraft · Day 547</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="13" data-full="art/g14.jpg" data-title="Ocean Shore" data-meta="Minecraft · Day 676" style="--g1:#4EACE5;--g2:#9BE54E;--g3:#4EE5BB" aria-label="View Ocean Shore larger">
+            <img src="art/g14.jpg" width="1400" height="615" loading="lazy" alt="Ocean Shore, minecraft · day 676">
+          </button>
+          <figcaption>
+            <span class="title">Ocean Shore</span>
+            <span class="meta">Minecraft · Day 676</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Minecraft">
+          <button class="frame glow" type="button" data-set="game" data-idx="14" data-full="art/g15.jpg" data-title="Sunset House" data-meta="Minecraft" style="--g1:#AAE54E;--g2:#4E6DE5;--g3:#E5954E" aria-label="View Sunset House larger">
+            <img src="art/g15.jpg" width="1400" height="615" loading="lazy" alt="Sunset House, minecraft">
+          </button>
+          <figcaption>
+            <span class="title">Sunset House</span>
+            <span class="meta">Minecraft</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gcard" data-cat="Dredge">
+          <button class="frame glow" type="button" data-set="game" data-idx="15" data-full="art/g16.jpg" data-title="Dusty Pontoon" data-meta="Dredge · Day 98" style="--g1:#4C7DFF;--g2:#9A5CFF;--g3:#2BB5FF" aria-label="View Dusty Pontoon larger">
+            <img src="art/g16.jpg" width="1400" height="615" loading="lazy" alt="Dusty Pontoon, dredge · day 98">
+          </button>
+          <figcaption>
+            <span class="title">Dusty Pontoon</span>
+            <span class="meta">Dredge · Day 98</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <button class="frame glow" type="button" data-set="game" data-idx="16" data-full="art/g17.jpg" data-title="Sky Campfire" data-meta="Sky: Children of the Light" style="--g1:#FFB347;--g2:#FFE9C9;--g3:#8FD3FF" aria-label="View Sky Campfire larger">
+            <img src="art/g17.jpg" width="1400" height="615" loading="lazy" alt="Sky Campfire, Sky: Children of the Light">
+          </button>
+          <figcaption>
+            <span class="title">Sky Campfire</span>
+            <span class="meta">Sky: Children of the Light</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <button class="frame glow" type="button" data-set="game" data-idx="17" data-full="art/g18.jpg" data-title="Terraria Dungeon" data-meta="Terraria" style="--g1:#4C7DFF;--g2:#2BB5FF;--g3:#FFD60A" aria-label="View Terraria Dungeon larger">
+            <img src="art/g18.jpg" width="1400" height="615" loading="lazy" alt="Terraria Dungeon, Terraria">
+          </button>
+          <figcaption>
+            <span class="title">Terraria Dungeon</span>
+            <span class="meta">Terraria</span>
+          </figcaption>
+        </figure>
+
+        <figure>
+          <button class="frame glow" type="button" data-set="game" data-idx="18" data-full="art/g19.jpg" data-title="Classic Matches" data-meta="Mobile Legends · July" style="--g1:#9A5CFF;--g2:#FF4DA6;--g3:#4C7DFF" aria-label="View Classic Matches larger">
+            <img src="art/g19.jpg" width="1400" height="615" loading="lazy" alt="Classic Matches, Mobile Legends · July">
+          </button>
+          <figcaption>
+            <span class="title">Classic Matches</span>
+            <span class="meta">Mobile Legends · July</span>
+          </figcaption>
+        </figure>
+
+      </div>
+      <p class="label hint">Swipe sideways. Tap the centre shot to zoom.</p>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="head">
+        <span class="label hot">Contact</span>
+      </div>
+      <h2>Let&rsquo;s make something together.</h2>
+      <div class="row">
+        <span class="email" id="email">horizone0oo1@gmail.com</span>
+        <button class="btn primary" id="copy" type="button">Copy email</button>
+      </div>
+      <div class="links">
+        <span>Phone 09701648871</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="label">&copy; 2026 Deanluven D. Madongit</span>
+    <a class="label" href="#top">Back to top</a>
+  </footer>
+</div>
+
+<div class="lightbox" id="lb" role="dialog" aria-modal="true" aria-label="Artwork viewer" hidden>
+  <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="Close">&times;</button>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+(function () {
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* Living Starry Night: separate paint streams flow on their own; scrolling pans down the painting */
+  (function () {
+    var cv = document.getElementById("paint"), host = document.getElementById("aurora");
+    if (!cv || !host) return;
+    var gl = cv.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
+    if (!gl) return;
+    var AMP = "0.042", body = "";
+    function region(F, m, sp, off) {
+      body += "{vec2 F=" + F + ";float m=" + m + ";if(m>0.03){col=mix(col,L(p,F*" + AMP + ",tm*" + Number(sp).toFixed(2) + "+" + Number(off).toFixed(2) + "+ph*0.6),min(m,1.0));}}";
+    }
+    /* separate horizontal streams, each with its own speed and direction */
+    [[ "0.2-0.04*sin(p.x*5.0+1.0)", 1, 0.2, 0.0 ], [ "0.44+0.05*sin(p.x*6.0)", 1, 0.28, 0.3 ], [ "0.66-0.06*sin(p.x*5.0+0.6)", -1, 0.17, 0.6 ]].forEach(function (z) {
+      region("vec2(" + z[1] + ".0,0.18*sin(p.x*7.0+" + z[3].toFixed(2) + "))", "exp(-pow((p.y-(" + z[0] + "))*9.0,2.0))", z[2], z[3]);
+    });
+    region("tg(p,vec2(0.45,0.315),14.0)*1.7", "exp(-dist2(p,vec2(0.45,0.315))*10.0)", 0.23, 0.1);
+    region("-tg(p,vec2(0.69,0.49),60.0)*1.9", "exp(-dist2(p,vec2(0.69,0.49))*45.0)", 0.31, 0.5);
+    var stars = [[0.22,0.084],[0.315,0.294],[0.115,0.49],[0.03,0.46],[0.71,0.158],[0.34,0.557]];
+    stars.forEach(function (c, i) {
+      var cs = "vec2(" + c[0] + "," + c[1] + ")";
+      region((i % 2 ? "-" : "") + "tg(p," + cs + ",330.0)*2.2", "exp(-dist2(p," + cs + ")*90.0)", (0.16 + (i * 37 % 11) * 0.02).toFixed(2), (i * 0.13).toFixed(2));
+    });
+    region("normalize((p-vec2(0.93,0.084))*vec2(1.6,1.0)+vec2(0.0001))*0.9", "exp(-dist2(p,vec2(0.93,0.084))*30.0)", 0.35, 0.2);
+    var fs = "precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec2 k;uniform float tm,ph,y0;" +
+      "float dist2(vec2 p,vec2 c){vec2 d=(p-c)*vec2(1.6,1.0);return dot(d,d);}" +
+      "vec2 tg(vec2 p,vec2 c,float f){vec2 d=(p-c)*vec2(1.6,1.0);return vec2(-d.y,d.x)*exp(-dot(d,d)*f);}" +
+      "vec3 L(vec2 p,vec2 F,float s){float a=fract(s),b=fract(s+0.5);vec3 c1=texture2D(t,clamp(p-F*a,0.002,0.998)).rgb;vec3 c2=texture2D(t,clamp(p-F*b,0.002,0.998)).rgb;return mix(c2,c1,1.0-abs(2.0*a-1.0));}" +
+      "void main(){vec2 p=vec2(0.5-(v.x-0.5)*k.x+0.06*sin(y0*3.0),y0+(1.0-v.y)*k.y);" +
+      "vec3 col=texture2D(t,clamp(p,0.002,0.998)).rgb;" + body +
+      "float cm=smoothstep(0.1,0.14,p.x)*(1.0-smoothstep(0.26,0.31,p.x))*smoothstep(0.05,0.3,p.y);" +
+      "if(cm>0.0){col=mix(col,texture2D(t,clamp(p+vec2(sin(p.y*18.0-tm*2.4)*0.011,0.0),0.002,0.998)).rgb,cm);}" +
+      "float l=dot(col,vec3(0.3,0.59,0.11));float tw=0.5+0.5*sin(tm*2.2+p.x*31.0+p.y*17.0);" +
+      "col+=col*smoothstep(0.55,0.9,l)*(0.1+0.2*tw);gl_FragColor=vec4(col,1.0);}";
+    function mk(type, src) { var sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.error("SHADER " + gl.getShaderInfoLog(sh)); return null; } return sh; }
+    var vs = "attribute vec2 a;varying vec2 v;void main(){v=a*0.5+0.5;gl_Position=vec4(a,0.,1.);}";
+    var vsh = mk(gl.VERTEX_SHADER, vs), fsh = mk(gl.FRAGMENT_SHADER, fs);
+    if (!vsh || !fsh) return;
+    var pr = gl.createProgram(); gl.attachShader(pr, vsh); gl.attachShader(pr, fsh); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var uT = gl.getUniformLocation(pr, "tm"), uK = gl.getUniformLocation(pr, "k"), uH = gl.getUniformLocation(pr, "ph"), uY = gl.getUniformLocation(pr, "y0");
+    var tex = gl.createTexture(), im = new Image(), ready = false, raf = 0, iw = 2208, ih = 1314, vf = 0.58, sm = 0, phase = 0, rs = 0.6, lastG = 0, accG = 0, cntG = 0;
+    function fit() {
+      var s = rs, W = Math.max(2, Math.floor(window.innerWidth * s)), H = Math.max(2, Math.floor(window.innerHeight * s));
+      cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
+      var ca = W / H, wx = vf * ca * ih / iw, hf = vf;
+      if (wx > 1) { wx = 1; hf = Math.min(1, iw / (ca * ih)); }
+      vf = hf; gl.uniform2f(uK, wx, hf);
+      vf = 0.58;
+      fit.h = hf;
+    }
+    function frame(t) {
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight), y = window.scrollY || 0;
+      var prev = sm; sm += (y - sm) * 0.09;
+      phase += Math.abs(sm - prev) * 0.0016;
+      gl.uniform1f(uH, phase);
+      gl.uniform1f(uY, Math.max(0, Math.min(1, sm / max)) * (1 - (fit.h || 0.58)));
+      gl.uniform1f(uT, t / 1000); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    function loop(t) {
+      raf = requestAnimationFrame(loop);
+      var d = t - lastG; if (d < 30) return; lastG = t; frame(t);
+      if (d < 250) { accG += d; cntG++; if (cntG === 40) { if (accG / cntG > 48 && rs > 0.37) { rs = Math.max(0.37, rs - 0.12); fit(); } accG = 0; cntG = 0; } }
+    }
+    function start() { if (ready && !raf && !reduce) raf = requestAnimationFrame(loop); }
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    im.onload = function () {
+      iw = im.naturalWidth; ih = im.naturalHeight;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      fit(); ready = true; host.classList.add("gl"); frame(0); start();
+    };
+    im.src = "art/sky.jpg";
+    var tm = 0;
+    window.addEventListener("resize", function () { clearTimeout(tm); tm = setTimeout(function () { if (ready) { fit(); frame(performance.now()); } }, 150); });
+    window.addEventListener("scroll", function () { if (ready && !raf) frame(performance.now()); }, { passive: true });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); stop(); ready = false; host.classList.remove("gl"); });
+  })();
+
+  /* Starry night: twinkling stars, slow drift, shooting stars, all looping */
+  (function () {
+    var c = document.getElementById("bg");
+    if (!c || !c.getContext) return;
+    var ctx = c.getContext("2d");
+    var w = 0, h = 0, stars = [], shots = [], raf = 0, timer = 0, nextShot = 0, sy = 0;
+    var tints = ["255,255,255", "200,215,255", "255,236,180", "215,190,255"];
+    function size() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
+      c.style.width = w + "px"; c.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.min(150, Math.floor(w * h / 7500));
+      stars = [];
+      for (var i = 0; i < n; i++) {
+        var big = Math.random() < 0.12;
+        stars.push({ x: Math.random() * w, y: Math.random() * h, r: big ? Math.random() * 1.1 + 1.1 : Math.random() * 0.9 + 0.35, v: (big ? 0.05 : 0.018) + Math.random() * 0.02, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.8, t: tints[Math.floor(Math.random() * tints.length)], big: big });
+      }
+      draw(0);
+    }
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        if (!reduce) { s.x -= s.v; if (s.x < -2) s.x = w + 2; }
+        var a = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.ph));
+        ctx.fillStyle = "rgba(" + s.t + "," + a.toFixed(3) + ")";
+        var py = ((s.y - sy * (s.big ? 0.16 : 0.07)) % h + h) % h;
+        ctx.beginPath(); ctx.arc(s.x, py, s.r, 0, 6.2832); ctx.fill();
+      }
+      for (var k = shots.length - 1; k >= 0; k--) {
+        var m = shots[k]; m.x += m.vx; m.y += m.vy; m.life -= 0.016;
+        var g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
+        g.addColorStop(0, "rgba(255,255,255," + Math.max(0, m.life) + ")"); g.addColorStop(1, "rgba(120,150,255,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14); ctx.stroke();
+        if (m.life <= 0) shots.splice(k, 1);
+      }
+      if (!reduce && t > nextShot) {
+        nextShot = t + 2500 + Math.random() * 5000;
+        var sx = Math.random() * w * 0.8 + w * 0.2;
+        shots.push({ x: sx, y: Math.random() * h * 0.4, vx: -(5 + Math.random() * 3), vy: 2.5 + Math.random() * 2, life: 1 });
+      }
+    }
+    var lastS = 0;
+    function loop(t) { raf = requestAnimationFrame(loop); if (t - lastS < 30) return; lastS = t; sy += ((window.scrollY || 0) - sy) * 0.2; draw(t); }
+    function start() { if (!reduce && !raf) raf = requestAnimationFrame(loop); }
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    size(); start();
+    window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(size, 150); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+  })();
+
+  /* Name scramble on load; the real text is already in the page */
+  (function () {
+    if (reduce) return;
+    var chars = "ABCDEFGHKMNOPRSTUVWXYZ0123456789";
+    var els = document.querySelectorAll("[data-scramble]");
+    Array.prototype.forEach.call(els, function (el, idx) {
+      var finalText = el.textContent;
+      var start = performance.now() + idx * 160, dur = 900;
+      function tick(t) {
+        var p = Math.max(0, Math.min(1, (t - start) / dur));
+        var out = "";
+        for (var i = 0; i < finalText.length; i++) {
+          var ch = finalText.charAt(i);
+          if (ch === " " || ch === "." || i / finalText.length < p) out += ch;
+          else out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        el.textContent = out;
+        if (p < 1) requestAnimationFrame(tick); else el.textContent = finalText;
+      }
+      requestAnimationFrame(tick);
+    });
+  })();
+
+  /* Typed role line */
+  (function () {
+    var el = document.getElementById("typed");
+    if (!el || reduce) return;
+    var words = ["Artist", "Editor", "Clipper", "Content Creator", "Student", "Helper", "Leader"];
+    var wi = 0, txt = words[0], mode = "del";
+    function step() {
+      if (mode === "del") {
+        txt = txt.slice(0, -1); el.textContent = txt;
+        if (!txt) { wi = (wi + 1) % words.length; mode = "type"; }
+        setTimeout(step, 45);
+      } else if (mode === "type") {
+        txt = words[wi].slice(0, txt.length + 1); el.textContent = txt;
+        if (txt === words[wi]) { mode = "hold"; }
+        setTimeout(step, 80);
+      } else {
+        mode = "del"; setTimeout(step, 1600);
+      }
+    }
+    setTimeout(step, 1800);
+  })();
+
+  /* Glow that follows the pointer on role cards */
+  Array.prototype.forEach.call(document.querySelectorAll(".card"), function (el) {
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      el.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+  });
+
+  /* Ego meter */
+  (function () {
+    var fill = document.getElementById("fill"), bar = document.getElementById("bar");
+    var msg = document.getElementById("msg"), pct = document.getElementById("pct");
+    var charge = document.getElementById("charge"), reset = document.getElementById("reset");
+    if (!fill || !charge || !reset) return;
+    var v = 0;
+    function render() {
+      fill.style.width = v + "%"; pct.textContent = v + "%"; bar.setAttribute("aria-valuenow", String(v));
+      msg.textContent = v === 0 ? "Idle. Press charge." : v < 40 ? "Warming up." : v < 80 ? "Getting loud." : v < 100 ? "Dangerous levels." : "MAX. As usual.";
+    }
+    charge.addEventListener("click", function () { v = Math.min(100, v + 12); render(); });
+    reset.addEventListener("click", function () { v = 0; render(); });
+  })();
+
+  /* Accent switcher */
+  (function () {
+    var sws = document.querySelectorAll(".sw");
+    var root = document.documentElement;
+    Array.prototype.forEach.call(sws, function (b) {
+      b.addEventListener("click", function () {
+        root.style.setProperty("--accent", b.getAttribute("data-a"));
+        root.style.setProperty("--purple", b.getAttribute("data-b"));
+        Array.prototype.forEach.call(sws, function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      });
+    });
+  })();
+
+  /* Reaction game */
+  (function () {
+    var pad = document.getElementById("pad");
+    var lastEl = document.getElementById("last"), bestEl = document.getElementById("best"), rankEl = document.getElementById("rank");
+    if (!pad) return;
+    var state = "idle", t0 = 0, timer = 0, best = 0;
+    function set(s, text) { state = s; pad.setAttribute("data-state", s); pad.textContent = text; }
+    function rank(ms) {
+      return ms < 200 ? "Inhuman. Pro player confirmed." : ms < 250 ? "Pro level." : ms < 320 ? "Solid. Keep grinding." : ms < 450 ? "Average. Warm up and retry." : "Tambay mode. Try again.";
+    }
+    pad.addEventListener("click", function () {
+      if (state === "idle" || state === "done") {
+        set("wait", "Wait for yellow...");
+        timer = setTimeout(function () { t0 = performance.now(); set("go", "CLICK NOW"); }, 1000 + Math.random() * 2500);
+      } else if (state === "wait") {
+        clearTimeout(timer);
+        set("idle", "Too early. Click to retry");
+        rankEl.textContent = "Patience. Wait for yellow.";
+      } else if (state === "go") {
+        var ms = Math.round(performance.now() - t0);
+        lastEl.textContent = ms + " ms";
+        if (!best || ms < best) { best = ms; bestEl.textContent = ms + " ms"; }
+        rankEl.textContent = rank(ms);
+        set("done", ms + " ms. Click to go again");
+      }
+    });
+  })();
+
+  /* Custom loading screen for pictures */
+  var LD = '<span class="orb"><i></i></span><span class="txt">Loading</span>';
+  function loader(host, im) {
+    if (!im || (im.complete && im.naturalWidth)) return null;
+    var d = document.createElement("span"); d.className = "ld"; d.setAttribute("role", "status"); d.setAttribute("aria-label", "Loading picture"); d.innerHTML = LD;
+    host.appendChild(d);
+    function gone() { d.classList.add("out"); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 400); }
+    im.addEventListener("load", gone); im.addEventListener("error", gone);
+    return d;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".strip .frame, .avatar"), function (h) { loader(h, h.querySelector("img")); });
+
+  /* Jelly swirl: wobbles with scroll speed and keeps flowing */
+  (function () {
+    var el = document.getElementById("swirl"), av = document.querySelector(".hud .avatar");
+    if (!el || reduce) return;
+    var x = 0, vel = 0, lastY = window.scrollY || 0, sv = 0, on = true, raf = 0, n = 0;
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { on = e[0].isIntersecting; if (on) kick(); }, { rootMargin: "200px" }).observe(el.parentNode);
+    function frame(t) {
+      raf = 0;
+      var y = window.scrollY || 0; sv += ((y - lastY) - sv) * 0.35; lastY = y;
+      var target = Math.max(-1, Math.min(1, sv * 0.05));
+      vel += (target - x) * 0.14; vel *= 0.84; x += vel;
+      el.style.transform = "translate3d(0," + (x * 5).toFixed(2) + "px,0) scale(" + (1 + x * 0.03).toFixed(4) + "," + (1 - x * 0.03).toFixed(4) + ") skewX(" + (x * -1.5).toFixed(2) + "deg)";
+      if (av) av.style.transform = "scale(" + (1 - x * 0.012).toFixed(4) + "," + (1 + x * 0.012).toFixed(4) + ")";
+      if (on && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
+    kick();
+  })();
+
+  /* Swipe galleries + viewer */
+  (function () {
+    var lb = document.getElementById("lb"), img = document.getElementById("lbImg"), cap = document.getElementById("lbCap");
+    var set = [], cur = 0, opener = null;
+    function show(i) {
+      cur = (i + set.length) % set.length;
+      var f = set[cur];
+      var old = lb.querySelector(".ld"); if (old) old.remove();
+      img.style.visibility = "hidden";
+      img.onload = img.onerror = function () { img.style.visibility = ""; var l = lb.querySelector(".ld"); if (l) l.remove(); };
+      img.src = f.getAttribute("data-full"); img.alt = f.getAttribute("data-title");
+      if (!(img.complete && img.naturalWidth)) { var l = document.createElement("span"); l.className = "ld"; l.innerHTML = LD; lb.appendChild(l); }
+      cap.textContent = f.getAttribute("data-title") + "  /  " + f.getAttribute("data-meta") + "  /  " + (cur + 1) + " of " + set.length;
+    }
+    function open(frames, i, btn) { set = frames; opener = btn; show(i); lb.hidden = false; document.getElementById("lbClose").focus(); }
+    function close() { lb.hidden = true; img.removeAttribute("src"); if (opener) opener.focus(); }
+    document.getElementById("lbClose").addEventListener("click", close);
+    lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (lb.hidden) return;
+      if (e.key === "Escape") close(); else if (e.key === "ArrowLeft") show(cur - 1); else if (e.key === "ArrowRight") show(cur + 1);
+    });
+    var lx = 0;
+    lb.addEventListener("pointerdown", function (e) { lx = e.clientX; });
+    lb.addEventListener("pointerup", function (e) { var d = e.clientX - lx; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); });
+
+    function strip(el) {
+      if (!el) return;
+      var figs = Array.prototype.slice.call(el.children).filter(function (c) { return c.tagName === "FIGURE"; });
+      var frames = figs.map(function (f) { return f.querySelector("button.frame"); });
+      var ticking = false, active = -1, moved = false;
+      function update() {
+        ticking = false;
+        var mid = el.scrollLeft + el.clientWidth / 2, best = 0, bd = 1e9;
+        figs.forEach(function (f, i) {
+          var c = f.offsetLeft + f.offsetWidth / 2, d = Math.abs(c - mid), t = Math.min(1, d / (f.offsetWidth + 18));
+          f.style.setProperty("--s", (1 - 0.14 * t).toFixed(3)); f.style.setProperty("--o", (1 - 0.5 * t).toFixed(3));
+          if (d < bd) { bd = d; best = i; }
+        });
+        if (best !== active) {
+          active = best;
+          figs.forEach(function (f, i) { f.classList.toggle("is-active", i === best); if (frames[i]) frames[i].tabIndex = i === best ? 0 : -1; });
+        }
+      }
+      function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+      el.addEventListener("scroll", req, { passive: true });
+      window.addEventListener("resize", req);
+      function centre(i) { var f = figs[i]; el.scrollTo({ left: f.offsetLeft + f.offsetWidth / 2 - el.clientWidth / 2, behavior: "smooth" }); }
+      frames.forEach(function (b, i) {
+        if (!b) return;
+        b.addEventListener("click", function () { if (moved) return; if (i !== active) centre(i); else open(frames, i, b); });
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { centre(Math.max(0, active - 1)); e.preventDefault(); }
+        else if (e.key === "ArrowRight") { centre(Math.min(figs.length - 1, active + 1)); e.preventDefault(); }
+      });
+      /* mouse drag (touch uses native scrolling) */
+      var down = false, sx = 0, sl = 0;
+      el.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") return; down = true; moved = false; sx = e.clientX; sl = el.scrollLeft; });
+      window.addEventListener("pointermove", function (e) {
+        if (!down) return;
+        var dx = e.clientX - sx;
+        if (!moved && Math.abs(dx) > 6) { moved = true; el.classList.add("dragging"); }
+        if (moved) el.scrollLeft = sl - dx;
+      });
+      window.addEventListener("pointerup", function () {
+        if (!down) return; down = false;
+        if (moved) { var i = active; el.classList.remove("dragging"); centre(i); setTimeout(function () { moved = false; }, 50); }
+      });
+      update();
+    }
+    strip(document.getElementById("flow"));
+    strip(document.getElementById("strip"));
+    strip(document.getElementById("mstrip"));
+    strip(document.getElementById("pstrip"));
+  })();
+
+  /* Copy email */
+  (function () {
+    var btn = document.getElementById("copy"), email = document.getElementById("email");
+    if (!btn || !email) return;
+    btn.addEventListener("click", function () {
+      var text = email.textContent.trim();
+      function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy email"; }, 1800); }
+      function fallback() {
+        try {
+          var r = document.createRange(); r.selectNodeContents(email);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        } catch (e) {}
+      }
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+  })();
+})();
+</script>
+
+</html>
